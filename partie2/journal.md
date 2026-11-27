@@ -7,8 +7,12 @@
 Je fais le monde le plus simple possible, pour pouvoir vérifier chaque
 résultat à la main : une grille 10×10 sans obstacles, 4 robots livreurs et
 un manager avec 20 livraisons (une case de départ, une case d'arrivée).
-Le coût d'un trajet c'est la distance de Manhattan (|x1 − x2| + |y1 − y2|).
-Pas besoin de chercher un chemin, je peux recalculer n'importe quel coût de tête.
+Le sujet dit que le coût c'est le nombre de cases parcourues. Les robots
+bougent seulement en haut/bas/gauche/droite, sans diagonale, comme le robot
+du projet 1. Le plus court chemin fait donc l'écart en x + l'écart en y :
+c'est la distance de Manhattan (|x1 − x2| + |y1 − y2|), comme un taxi qui
+suit les rues. Pas besoin de chercher un chemin, je peux recalculer
+n'importe quel coût de tête.
 
 Le coût réel d'une livraison = robot → case départ + case départ → case arrivée.
 
