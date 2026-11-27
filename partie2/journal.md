@@ -1,1 +1,47 @@
 ﻿# Journal de bord, partie 2 (Sujet A : qui livre le colis ?) - KABOURI OUZENNOU Jaouad
+
+## Vendredi 27/11
+
+### Je pose le protocole avant de coder
+
+Je fais le monde le plus simple possible, pour pouvoir vérifier chaque
+résultat à la main : une grille 10×10 sans obstacles, 4 robots livreurs et
+un manager avec 20 livraisons (une case de départ, une case d'arrivée).
+Le coût d'un trajet c'est la distance de Manhattan (|x1 − x2| + |y1 − y2|).
+Pas besoin de chercher un chemin, je peux recalculer n'importe quel coût de tête.
+
+Le coût réel d'une livraison = robot → case départ + case départ → case arrivée.
+
+Les positions des robots et les livraisons sont tirées au hasard, donc je
+fixe la graine à 2026. Sans graine le monde changerait à chaque lancement
+et je ne pourrais rien comparer entre les étapes.
+
+Pour le Contract Net je suis l'ordre du cours (CM5) :
+le manager envoie un **cfp** à tous les robots pour une livraison. Chacun
+répond **propose** avec son prix, ou **refuse**. Le moins cher reçoit
+**accept-proposal**, les autres **reject-proposal**. Le gagnant livre, puis
+envoie **inform** au manager.
+
+Quelques choix que je fixe maintenant :
+- Une enchère par livraison, dans l'ordre de la liste. Le gagnant livre
+  avant l'enchère suivante, donc pas de file d'attente : chaque robot connaît
+  sa vraie position quand il fait son offre.
+- Après une livraison, le robot reste sur la case d'arrivée. Sa position
+  change donc ses coûts pour la suite. Je pense que c'est là que
+  « le moins cher à chaque fois » peut ne pas être le meilleur au total
+  (la question de l'étape 1).
+- En cas d'égalité, c'est le premier par ordre de nom qui gagne (R1 avant R2).
+  Comme ça il n'y a pas de hasard caché dans le choix.
+- Le gagnant est payé le montant de son offre. Son gain = paiement − coût réel.
+
+Tous les messages vont dans une trace, une ligne par message, affichée et
+écrite dans un fichier. Par exemple :
+
+`[t=3] cfp Manager -> R1 {livraison 3 : (2,5)->(7,1)}`
+
+(t = numéro de la livraison en cours).
+
+Ce que je mesure : le coût total réel, le nombre de livraisons faites, et
+combien de livraisons et de gain pour chaque robot.
+
+1ère étape : coder les messages et la trace, puis la grille.
