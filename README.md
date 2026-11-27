@@ -15,3 +15,8 @@ Les commandes pour relancer chaque tournoi:
 | `python main.py bruit` | étape 3 : bruit, chaque coup inversé avec 5 % de chances |
 
 Chaque tournoi affiche le classement et les points moyens par tour de chaque duel. La graine aléatoire est fixée, donc les résultats sont les mêmes à chaque lancement.
+
+## Partie 2: Sujet A, Contract Net
+
+Le code et le journal sont dans 'partie2/'. 
+Commandes à venir..
