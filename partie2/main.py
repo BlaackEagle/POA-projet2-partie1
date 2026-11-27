@@ -1,0 +1,55 @@
+"""
+python main.py etape1
+"""
+import random
+import sys
+
+from environnement import Grille
+from messages import Trace
+from agents import Livreur, Manager
+from strategies import honnete
+
+GRAINE = 2026
+TAILLE = 10
+NB_LIVRAISONS = 20
+
+ETAPE1 = [honnete, honnete, honnete, honnete]
+
+def simuler(titre, strategies, fichier_trace):
+    """Une simulation complete : meme monde (graine), une strategie par robot."""
+    print(titre)
+    grille = Grille(TAILLE)
+    rng = random.Random(GRAINE)
+    positions = grille.tirer_robots(len(strategies), rng)
+    livraisons = grille.tirer_livraisons(NB_LIVRAISONS, rng)
+    robots = [Livreur("R{}".format(i + 1), positions[i], strategies[i])
+              for i in range(len(strategies))]
+    trace = Trace(afficher=False)
+    manager = Manager("Manager", robots, grille, trace)
+    manager.lancer(livraisons)
+    trace.ecrire(fichier_trace)
+    afficher_mesures(manager, robots)
+    print("trace complete dans", fichier_trace)
+
+def afficher_mesures(manager, robots):
+    faites = sum(r.nb_livraisons for r in robots)
+    print("livraisons faites :", faites, "/", faites + manager.non_faites)
+    print("cout total reel   :", sum(r.cout_total for r in robots))
+    print("total paye        :", manager.total_paye)
+    print()
+    print("robot  strategie   livraisons  cout  gain")
+    for r in robots:
+        print("{:<6} {:<11} {:>10} {:>5} {:>5}".format(
+            r.nom, r.strategie.__name__, r.nb_livraisons, r.cout_total, r.gain))
+
+def etape1():
+    simuler("Etape 1 : 4 robots honnetes, 20 livraisons, graine 2026",
+            ETAPE1, "trace_etape1.txt")
+
+COMMANDES = {"etape1": etape1}
+
+if __name__ == "__main__":
+    if len(sys.argv) == 2 and sys.argv[1] in COMMANDES:
+        COMMANDES[sys.argv[1]]()
+    else:
+        print(__doc__.strip())
