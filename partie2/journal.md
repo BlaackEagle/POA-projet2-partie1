@@ -49,3 +49,22 @@ Ce que je mesure : le coût total réel, le nombre de livraisons faites, et
 combien de livraisons et de gain pour chaque robot.
 
 1ère étape : coder les messages et la trace, puis la grille.
+
+### Les agents : je vérifie 3 enchères à la main
+
+J'ai codé le livreur et le manager avec une seule stratégie pour l'instant,
+honnête : le robot annonce son vrai coût.
+Avant de lancer les 20 livraisons, je fais tourner seulement les 3 premières
+(graine 2026, robots en (1,5), (4,0), (6,4), (6,5)) et je recalcule chaque
+offre de tête.
+
+- t=1, (1,3)->(9,9) : R1 = 2+14 = 16, R2 = 20, R3 = 20, R4 = 21. R1 gagne.
+- t=2, (8,6)->(9,8) : R4 = 3+3 = 6, le moins cher. R4 gagne.
+- t=3, (7,9)->(7,3) : R1 = 2+6 = 8. R1 gagne, mais seulement parce que la
+  livraison 1 l'a laissé en (9,9), juste à côté.
+
+Tout colle, et les gains sont à 0 : normal, un honnête est payé exactement
+son coût. Le t=3 montre déjà que la position après une livraison change
+qui gagne les suivantes.
+
+![verif 3 livraisons](captures/verif_3_livraisons.png)
