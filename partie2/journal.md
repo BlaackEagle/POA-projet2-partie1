@@ -68,3 +68,22 @@ son coût. Le t=3 montre déjà que la position après une livraison change
 qui gagne les suivantes.
 
 ![verif 3 livraisons](captures/verif_3_livraisons.png)
+
+## Étape 1 : le Contract Net honnête
+
+### Résultat avec 4 robots honnêtes
+
+Commande : **python main.py etape1** (graine 2026, grille 10×10, 4 robots,
+20 livraisons). La trace complète des messages est dans trace_etape1.txt.
+
+![étape 1](captures/etape1.png)
+
+Les 20 livraisons sont faites, pour un coût total de 190 cases.
+Les trajets départ → arrivée font 125 à eux seuls, donc 65 cases sont
+faites à vide pour aller chercher les colis.
+Le manager paye 190 et tous les gains sont à 0 : normal, tout le monde
+annonce son vrai coût.
+
+La répartition est très inégale : R1 fait 8 livraisons, R4 seulement 2,
+alors qu'il part du centre. Je pense que c'est l'effet de position vu à t=3 :
+quand un robot gagne, il se retrouve souvent bien placé pour la suivante.
