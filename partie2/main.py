@@ -1,6 +1,7 @@
 """
 python main.py etape1
 python main.py question4
+python main.py optimum
 """
 import random
 import sys
@@ -9,7 +10,7 @@ from environnement import Grille
 from messages import Trace
 from agents import Livreur, Manager
 from strategies import honnete
-from optimum import contre_exemple
+from optimum import contre_exemple, comparer, verifier
 
 GRAINE = 2026
 TAILLE = 10
@@ -17,13 +18,18 @@ NB_LIVRAISONS = 20
 
 ETAPE1 = [honnete, honnete, honnete, honnete]
 
+def creer_monde(nb_robots):
+    """Le monde tire avec la graine: grille, positions de depart, livraisons."""
+    grille = Grille(TAILLE)
+    rng = random.Random(GRAINE)
+    positions = grille.tirer_robots(nb_robots, rng)
+    livraisons = grille.tirer_livraisons(NB_LIVRAISONS, rng)
+    return grille, positions, livraisons
+
 def simuler(titre, strategies, fichier_trace):
     """Une simulation complete : meme monde (graine), une strategie par robot."""
     print(titre)
-    grille = Grille(TAILLE)
-    rng = random.Random(GRAINE)
-    positions = grille.tirer_robots(len(strategies), rng)
-    livraisons = grille.tirer_livraisons(NB_LIVRAISONS, rng)
+    grille, positions, livraisons = creer_monde(len(strategies))
     robots = [Livreur("R{}".format(i + 1), positions[i], strategies[i])
               for i in range(len(strategies))]
     trace = Trace(afficher=False)
@@ -48,7 +54,14 @@ def etape1():
     simuler("Etape 1 : 4 robots honnetes, 20 livraisons, graine 2026",
             ETAPE1, "trace_etape1.txt")
 
-COMMANDES = {"etape1": etape1, "question4": contre_exemple}
+def optimum():
+    print("Question 4 sur le monde de l'etape 1 : 4 robots, 20 livraisons, graine 2026")
+    monde = creer_monde(4)
+    verifier(*monde)
+    print()
+    comparer(*monde)
+
+COMMANDES = {"etape1": etape1, "question4": contre_exemple, "optimum": optimum}
 
 if __name__ == "__main__":
     if len(sys.argv) == 2 and sys.argv[1] in COMMANDES:
