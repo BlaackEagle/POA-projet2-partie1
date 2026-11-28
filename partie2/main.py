@@ -9,14 +9,14 @@ import sys
 from environnement import Grille
 from messages import Trace
 from agents import Livreur, Manager
-from strategies import honnete
+from strategies import Honnete, Adaptatif, Espion
 from optimum import contre_exemple, comparer, verifier
 
 GRAINE = 2026
 TAILLE = 10
 NB_LIVRAISONS = 20
 
-ETAPE1 = [honnete, honnete, honnete, honnete]
+ETAPE1 = [Honnete, Honnete, Honnete, Honnete]
 
 def creer_monde(nb_robots):
     """Le monde tire avec la graine: grille, positions de depart, livraisons."""
@@ -30,7 +30,8 @@ def simuler(titre, strategies, fichier_trace):
     """Une simulation complete : meme monde (graine), une strategie par robot."""
     print(titre)
     grille, positions, livraisons = creer_monde(len(strategies))
-    robots = [Livreur("R{}".format(i + 1), positions[i], strategies[i])
+    #chaque robot a sa propre strategie (l'adaptatif garde sa marge a lui)
+    robots = [Livreur("R{}".format(i + 1), positions[i], strategies[i]())
               for i in range(len(strategies))]
     trace = Trace(afficher=False)
     manager = Manager("Manager", robots, grille, trace)
@@ -48,7 +49,7 @@ def afficher_mesures(manager, robots):
     print("robot  strategie   livraisons  cout  gain")
     for r in robots:
         print("{:<6} {:<11} {:>10} {:>5} {:>5}".format(
-            r.nom, r.strategie.__name__, r.nb_livraisons, r.cout_total, r.gain))
+            r.nom, r.strategie.nom, r.nb_livraisons, r.cout_total, r.gain))
 
 def etape1():
     simuler("Etape 1 : 4 robots honnetes, 20 livraisons, graine 2026",

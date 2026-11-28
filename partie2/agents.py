@@ -14,8 +14,13 @@ class Livreur:
         depart, arrivee = livraison
         return grille.distance(self.position, depart) + grille.distance(depart, arrivee)
 
-    def repondre(self, grille, livraison):
-        return self.strategie(self.cout(grille, livraison), self)
+    def repondre(self, grille, livraison, autres):
+        """autres : positions des autres robots (seul l'espion s'en sert)."""
+        return self.strategie.offre(self.cout(grille, livraison), grille, livraison, autres)
+
+    def recevoir_reponse(self, gagne):
+        """accept-proposal (True) ou reject-proposal (False)."""
+        self.strategie.resultat(gagne)
 
     def livrer(self, grille, livraison, paiement):
         cout = self.cout(grille, livraison)
@@ -46,7 +51,8 @@ class Manager:
 
         offres = []
         for r in self.robots:
-            offre = r.repondre(self.grille, livraison)
+            autres = [o.position for o in self.robots if o is not r]
+            offre = r.repondre(self.grille, livraison, autres)
             if offre is None:
                 self.envoyer(t, "refuse", r.nom, self.nom)
             else:
@@ -64,6 +70,7 @@ class Manager:
                 self.envoyer(t, "accept-proposal", self.nom, r.nom, "offre {}".format(o))
             else:
                 self.envoyer(t, "reject-proposal", self.nom, r.nom, "offre {}".format(o))
+            r.recevoir_reponse(r is gagnant)
 
         cout = gagnant.livrer(self.grille, livraison, offre)
         self.total_paye += offre
@@ -78,14 +85,14 @@ if __name__ == "__main__":
     import random
     from environnement import Grille
     from messages import Trace
-    from strategies import honnete
+    from strategies import Honnete
 
     #essai sur les 3 premieres livraisons 
     grille = Grille(10)
     rng = random.Random(2026)
     positions = grille.tirer_robots(4, rng)
     livraisons = grille.tirer_livraisons(20, rng)
-    robots = [Livreur("R{}".format(i + 1), p, honnete) for i, p in enumerate(positions)]
+    robots = [Livreur("R{}".format(i + 1), p, Honnete()) for i, p in enumerate(positions)]
     manager = Manager("Manager", robots, grille, Trace())
     manager.lancer(livraisons[:3])
     for r in robots:

@@ -7,7 +7,7 @@ import random
 from environnement import Grille
 from messages import Trace
 from agents import Livreur, Manager
-from strategies import honnete
+from strategies import Honnete
 
 def cout_repartition(grille, positions, livraisons, repartition):
     """Cout total si la livraison i est faite par le robot repartition[i].
@@ -45,7 +45,7 @@ def meilleure_repartition(grille, positions, livraisons):
 
 def choix_du_manager(grille, positions, livraisons):
     """Rejoue le Contract Net honnete et renvoie le robot gagnant de chaque livraison."""
-    robots = [Livreur("R{}".format(i + 1), p, honnete) for i, p in enumerate(positions)]
+    robots = [Livreur("R{}".format(i + 1), p, Honnete()) for i, p in enumerate(positions)]
     manager = Manager("Manager", robots, grille, Trace(afficher=False))
     return [robots.index(manager.attribuer(t, l)) for t, l in enumerate(livraisons, 1)]
 
@@ -106,7 +106,7 @@ def contre_exemple():
     print()
 
     #1) robots honnetes
-    robots = [Livreur("R{}".format(i + 1), p, honnete) for i, p in enumerate(positions)]
+    robots = [Livreur("R{}".format(i + 1), p, Honnete()) for i, p in enumerate(positions)]
     manager = Manager("Manager", robots, grille, Trace())
     manager.lancer(livraisons)
     print("cout total avec le manager :", sum(r.cout_total for r in robots))
