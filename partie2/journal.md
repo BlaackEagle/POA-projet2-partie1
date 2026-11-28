@@ -131,3 +131,27 @@ essaie les 4 répartitions et donne la meilleure. Pas de graine ici, l'exemple
 est fixé à la main.
 
 ![question 4](captures/question4.png)
+
+### Question 4 sur le vrai monde (graine 2026)
+
+Je regarde si ça arrive aussi sur le monde de l'étape 1. Tout essayer est
+impossible (4^20 répartitions), alors j'utilise la programmation dynamique :
+après chaque livraison, seule la position des robots compte pour la suite,
+donc pour chaque combinaison de positions je garde seulement le chemin le
+moins cher. Je l'ai vérifiée contre la force brute sur des petits cas, elle
+trouve toujours le même coût.
+
+Résultat : **190** pour le manager, **177** au mieux, soit 7 % de plus. Toute
+la perte vient des trajets à vide. La meilleure répartition ne refuse le moins
+cher que 3 fois sur 20, en acceptant de payer un peu plus tôt pour gagner
+plus tard. R4 ne fait toujours que 2 livraisons : l'inégalité vient surtout de
+sa position de départ.
+
+Donc ça arrive aussi sur un vrai monde, mais l'écart est petit, et le
+manager ne peut pas l'éviter sans connaître les livraisons suivantes. Je garde
+177 comme référence pour les étapes 2 et 3.
+
+Commande : **python main.py optimum** (graine 2026, grille 10×10, 4 robots,
+20 livraisons).
+
+![question 4 monde 2026](captures/question4_monde2026.png)
