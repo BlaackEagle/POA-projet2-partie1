@@ -14,6 +14,7 @@ class Adaptatif(Honnete):
 
     def __init__(self):
         self.marge = 0
+        self.marge_max = 0
 
     def offre(self, cout, grille, livraison, autres):
         return cout + self.marge
@@ -21,6 +22,7 @@ class Adaptatif(Honnete):
     def resultat(self, gagne):
         if gagne:
             self.marge += 1
+            self.marge_max = max(self.marge_max, self.marge)
         else:
             self.marge = max(0, self.marge - 1)
 

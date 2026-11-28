@@ -2,7 +2,9 @@
 python main.py etape1
 python main.py question4
 python main.py optimum
+python main.py etape2
 """
+import os
 import random
 import sys
 
@@ -26,9 +28,8 @@ def creer_monde(nb_robots):
     livraisons = grille.tirer_livraisons(NB_LIVRAISONS, rng)
     return grille, positions, livraisons
 
-def simuler(titre, strategies, fichier_trace):
+def jouer(strategies, fichier_trace):
     """Une simulation complete : meme monde (graine), une strategie par robot."""
-    print(titre)
     grille, positions, livraisons = creer_monde(len(strategies))
     #chaque robot a sa propre strategie (l'adaptatif garde sa marge a lui)
     robots = [Livreur("R{}".format(i + 1), positions[i], strategies[i]())
@@ -37,6 +38,11 @@ def simuler(titre, strategies, fichier_trace):
     manager = Manager("Manager", robots, grille, trace)
     manager.lancer(livraisons)
     trace.ecrire(fichier_trace)
+    return manager, robots
+
+def simuler(titre, strategies, fichier_trace):
+    print(titre)
+    manager, robots = jouer(strategies, fichier_trace)
     afficher_mesures(manager, robots)
     print("trace complete dans", fichier_trace)
 
@@ -62,7 +68,62 @@ def optimum():
     print()
     comparer(*monde)
 
-COMMANDES = {"etape1": etape1, "question4": contre_exemple, "optimum": optimum}
+def tourner(population, k):
+    """Decale la population de k places : le robot en R1 passe en R(1+k)."""
+    return population[-k:] + population[:-k] if k else list(population)
+
+def cout_reel(robots):
+    return sum(r.cout_total for r in robots)
+
+def ecarts_etape1():
+    """Pour chaque enchere de l'etape 1 : ecart entre le moins cher et le 2e."""
+    grille, positions, livraisons = creer_monde(4)
+    pos = list(positions)
+    ecarts = []
+    for depart, arrivee in livraisons:
+        couts = sorted((grille.distance(p, depart) + grille.distance(depart, arrivee), i)
+                       for i, p in enumerate(pos))
+        ecarts.append(couts[1][0] - couts[0][0])
+        pos[couts[0][1]] = arrivee
+    return ecarts
+
+def etape2():
+    os.makedirs("traces_etape2", exist_ok=True)
+    print("Etape 2 : graine 2026, 20 livraisons")
+    print("reference etape 1 (4 honnetes) : cout reel 190, paye 190, meilleur possible 177")
+    ecarts = ecarts_etape1()
+    print("ecart entre le 1er et le 2e a l'etape 1 :", ecarts)
+    print("  {} encheres sur 20 a 0 ou 1, au plus {} a prendre en offrant juste sous le 2e".format(
+        sum(e <= 1 for e in ecarts), sum(max(0, e - 1) for e in ecarts)))
+    print()
+
+    print("A) 1 espion + 3 honnetes, l'espion change de place")
+    print("espion  cout reel  paye  surplus paye | livraisons  gain")
+    for k in range(4):
+        manager, robots = jouer(tourner([Espion, Honnete, Honnete, Honnete], k),
+                                "traces_etape2/espion_R{}.txt".format(k + 1))
+        espion = robots[k]
+        print("{:<7} {:>9} {:>5} {:>13} | {:>10} {:>5}".format(
+            espion.nom, cout_reel(robots), manager.total_paye,
+            manager.total_paye - cout_reel(robots), espion.nb_livraisons, espion.gain))
+    print()
+
+    print("B) 1 espion + 1 adaptatif + 2 honnetes, les places tournent")
+    print("espion adapt.  cout reel  paye  surplus paye | espion liv gain | adapt. liv gain marge max")
+    for k in range(4):
+        manager, robots = jouer(tourner([Espion, Adaptatif, Honnete, Honnete], k),
+                                "traces_etape2/melange_{}.txt".format(k + 1))
+        espion, adaptatif = robots[k], robots[(k + 1) % 4]
+        print("{:<6} {:<6} {:>10} {:>5} {:>13} | {:>10} {:>4} | {:>10} {:>4} {:>9}".format(
+            espion.nom, adaptatif.nom, cout_reel(robots), manager.total_paye,
+            manager.total_paye - cout_reel(robots),
+            espion.nb_livraisons, espion.gain,
+            adaptatif.nb_livraisons, adaptatif.gain, adaptatif.strategie.marge_max))
+    print()
+    print("traces completes dans traces_etape2/")
+
+COMMANDES = {"etape1": etape1, "question4": contre_exemple, "optimum": optimum,
+             "etape2": etape2}
 
 if __name__ == "__main__":
     if len(sys.argv) == 2 and sys.argv[1] in COMMANDES:
