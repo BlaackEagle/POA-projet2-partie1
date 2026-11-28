@@ -87,3 +87,47 @@ annonce son vrai coût.
 La répartition est très inégale : R1 fait 8 livraisons, R4 seulement 2,
 alors qu'il part du centre. Je pense que c'est l'effet de position vu à t=3 :
 quand un robot gagne, il se retrouve souvent bien placé pour la suivante.
+
+## Samedi 28/11
+
+### Question 4 : le moins cher à chaque fois, est-ce le meilleur au total ?
+
+Je pense que non. Le manager prend le moins cher pour la livraison en cours,
+sans regarder les suivantes. Mais gagner une livraison déplace le robot, et ça
+change ses coûts pour toutes les livraisons d'après. Je construis un petit
+exemple à la main pour le montrer.
+
+Grille 10×10, 2 robots : R1 en (0,0), R2 en (9,0). Deux livraisons, dans cet
+ordre :
+- t=1, (4,0)->(9,9) : R1 = 4+14 = 18, R2 = 5+14 = 19. R1 gagne, d'une seule case.
+- t=2, (0,0)->(0,1) : R1 est maintenant en (9,9), donc 18+1 = 19. R2 = 9+1 = 10.
+  R2 gagne.
+
+Total avec le manager : 18 + 10 = 28.
+
+Avec 2 robots et 2 livraisons il n'y a que 4 répartitions possibles, je les
+calcule toutes (chaque robot fait ses livraisons dans l'ordre de la liste) :
+
+| t=1 | t=2 | coût |
+|-----|-----|------|
+| R1  | R1  | 18 + 19 = 37 |
+| R1  | R2  | 18 + 10 = 28 (celle du manager) |
+| R2  | R1  | 19 + 1 = 20 |
+| R2  | R2  | 19 + 19 = 38 |
+
+La meilleure répartition c'est R2 pour t=1 et R1 pour t=2 : 20 cases. Le
+manager en fait 8 de plus (28 au lieu de 20) pour avoir gagné une seule case à
+t=1. R1 est le plus proche pour t=1, mais c'est aussi le seul robot bien placé
+pour t=2, et en gagnant t=1 il quitte son coin.
+
+Donc non, attribuer au moins cher une tâche après l'autre n'est pas forcément
+la meilleure répartition. Pour faire mieux, le manager devrait connaître toutes
+les livraisons à l'avance. Ce n'est pas le cas dans le Contract Net : il
+traite les tâches une par une, au moment où elles arrivent.
+
+Commande : **python main.py question4**. Le programme rejoue l'exemple avec le
+vrai manager de l'étape 1 (même code, la trace des messages s'affiche), puis il
+essaie les 4 répartitions et donne la meilleure. Pas de graine ici, l'exemple
+est fixé à la main.
+
+![question 4](captures/question4.png)
