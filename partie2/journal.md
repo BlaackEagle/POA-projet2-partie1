@@ -155,3 +155,52 @@ Commande : **python main.py optimum** (graine 2026, grille 10×10, 4 robots,
 20 livraisons).
 
 ![question 4 monde 2026](captures/question4_monde2026.png)
+
+## Étape 2 : des robots stratégiques
+
+### Mes deux stratégies
+
+Rappel : la plus petite offre gagne et le gagnant est payé ce qu'il a offert,
+donc un honnête gagne toujours 0. Pour gagner quelque chose il faut offrir
+plus que son coût, sans perdre la livraison.
+
+**Adaptatif** : offre = vrai coût + une marge. La marge part de 0, monte de 1
+après une victoire (accept-proposal) et baisse de 1 après une défaite
+(reject-proposal), jamais sous 0. L'idée vient de l'essai-erreur : il
+cherche ce que le marché accepte sans rien savoir des autres. Ça devrait
+rapporter quand il est souvent le mieux placé, et coûter dans les enchères
+serrées, où sa marge lui fait perdre une livraison qu'il aurait gagnée
+honnêtement.
+
+**Espion** : il regarde où sont les autres robots, calcule le coût du moins
+cher d'entre eux (en le supposant honnête) et offre ce coût − 1. S'il n'est
+pas le moins cher, il offre son vrai coût. Ça vient des enchères au premier
+prix : si on connaît les autres offres, la meilleure offre est juste sous la
+deuxième. Il devrait gagner exactement les mêmes livraisons qu'un honnête,
+mais être payé plus. Face à un adaptatif il laisse de l'argent, puisqu'il le
+croit honnête, mais il ne perd jamais une livraison à cause de ça.
+
+Ce que j'attends : l'espion ne change pas qui livre, donc le coût réel reste
+190 et c'est le manager qui paye plus. L'adaptatif, lui, peut changer qui
+livre, donc le coût réel peut monter.
+
+Côté code, la fonction honnete(cout, robot) ne suffisait plus : l'adaptatif
+doit se souvenir de sa marge et savoir s'il a gagné, l'espion doit voir la
+position des autres. Les stratégies sont devenues des petites classes, avec
+offre() et resultat(). L'étape 1 donne toujours 190.
+
+### Vérification sur 3 enchères
+
+R1 en espion, R2 en adaptatif, mêmes positions qu'à l'étape 1 :
+- t=1 : R1 coûte 16, le moins cher des autres 20, il offre 19 et gagne 3.
+- t=2 : R1 coûte 7 mais R4 coûte 6, il ne peut pas passer dessous : il offre
+  7 et perd.
+- t=3 : R1 coûte 8 et R4 9, il offre 8 (son coût), gain 0.
+
+L'adaptatif n'a rien gagné, sa marge reste à 0. Je vois déjà un défaut dans
+sa règle : quand il perd à cause de sa position et pas de son prix, il baisse
+quand même sa marge. Je pense que ça va le limiter.
+
+Commande : **python strategies.py** (graine 2026, 3 premières livraisons).
+
+![verif étape 2](captures/verif_etape2.png)
