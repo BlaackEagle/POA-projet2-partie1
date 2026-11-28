@@ -1,5 +1,6 @@
 """
 python main.py etape1
+python main.py question4
 """
 import random
 import sys
@@ -8,6 +9,7 @@ from environnement import Grille
 from messages import Trace
 from agents import Livreur, Manager
 from strategies import honnete
+from optimum import contre_exemple
 
 GRAINE = 2026
 TAILLE = 10
@@ -46,7 +48,7 @@ def etape1():
     simuler("Etape 1 : 4 robots honnetes, 20 livraisons, graine 2026",
             ETAPE1, "trace_etape1.txt")
 
-COMMANDES = {"etape1": etape1}
+COMMANDES = {"etape1": etape1, "question4": contre_exemple}
 
 if __name__ == "__main__":
     if len(sys.argv) == 2 and sys.argv[1] in COMMANDES:
