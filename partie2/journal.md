@@ -204,3 +204,38 @@ quand même sa marge. Je pense que ça va le limiter.
 Commande : **python strategies.py** (graine 2026, 3 premières livraisons).
 
 ![verif étape 2](captures/verif_etape2.png)
+
+### Populations mélangées
+
+Je fais jouer deux populations sur le monde de l'étape 1. Le stratège change
+de place à chaque lancement (R1 à R4), parce que la question 4 a montré que la
+position compte beaucoup.
+
+**1 espion + 3 honnêtes.** Le coût réel reste 190 à chaque fois : l'espion
+gagne exactement les mêmes livraisons qu'un honnête, comme prévu. Il gagne 7
+en R1, 4 en R2 et R3, 0 en R4, et c'est le manager qui paye ce surplus. C'est
+beaucoup moins que ce que je pensais. L'espion ne prend que l'écart avec le
+2e moins 1, et sur ce monde cet écart est presque toujours petit : 13
+enchères sur 20 à 0 ou 1 case. En tout il y a 15 à prendre, et ses 4
+lancements font justement 7+4+4+0 = 15 : chaque place récupère la part des
+enchères qu'elle gagne.
+
+**Espion + adaptatif + 2 honnêtes.** L'espion gagne toujours plus que
+l'adaptatif (4 à 7 contre 0 à 2). La marge de l'adaptatif ne dépasse jamais
+2 : avec 4 robots il perd la plupart des enchères à cause de sa position, et
+chaque défaite baisse sa marge. C'est le défaut que j'avais vu dans sa règle.
+Il change quand même un peu qui livre : le coût réel bouge entre 189 et 191.
+Une fois c'est même mieux que 190, par hasard, comme à la question 4 : une
+livraison qui va à un autre robot change les positions pour toute la suite.
+Ça se voit aussi sur l'espion en R4, qui passe de 2 livraisons à 5.
+
+Ce que le système y perd : presque rien en cases (189 à 191 contre 190), mais
+le manager paye 4 à 8 de plus (2 à 4 %). Avec ces deux stratégies, la triche
+coûte surtout de l'argent au manager, pas des déplacements.
+
+Commande : **python main.py etape2** (graine 2026, 20 livraisons). Les traces
+de chaque lancement sont dans traces_etape2/ : espion_R1.txt à espion_R4.txt
+(la place de l'espion), et melange_1.txt à melange_4.txt (espion en R1 et
+adaptatif en R2, puis tout décalé d'une place à chaque fois).
+
+![étape 2](captures/etape2.png)
