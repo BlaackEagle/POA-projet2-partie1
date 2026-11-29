@@ -239,3 +239,52 @@ de chaque lancement sont dans traces_etape2/ : espion_R1.txt à espion_R4.txt
 adaptatif en R2, puis tout décalé d'une place à chaque fois).
 
 ![étape 2](captures/etape2.png)
+
+## Dimanche 29/11
+
+## Étape 3 : modifier le protocole
+
+### Mes deux modifications
+
+Je suis seul, donc j'en applique deux : la règle de paiement de Vickrey et
+les pannes.
+
+- **Vickrey** : c'est toujours l'offre la plus basse qui gagne, mais le
+  gagnant est payé la deuxième offre la plus basse au lieu de la sienne. Je
+  la choisis parce qu'elle répond à l'étape 2 : l'espion gagnait en offrant
+  juste sous le 2e. Avec Vickrey son offre ne décide plus de son paiement,
+  donc mentir ne devrait plus rien rapporter.
+- **Pannes** : un robot retenu peut échouer, le manager doit s'en rendre
+  compte et relancer l'enchère. Je la choisis parce qu'elle touche au
+  protocole lui-même (le message inform qui n'arrive pas), pas seulement aux
+  prix.
+
+Je laisse de côté la sous-traitance et les plusieurs managers : il faudrait
+changer beaucoup plus de code, et je préfère bien mesurer deux modifications.
+
+### Vickrey : ma prédiction (avant de lancer)
+
+Je rejoue les mêmes populations : 4 honnêtes, 1 espion + 3 honnêtes, et
+espion + adaptatif + 2 honnêtes, avec les places qui tournent.
+
+- **4 honnêtes** : c'est toujours le moins cher qui gagne, donc les mêmes
+  livraisons qu'à l'étape 1 et un coût réel de 190. Mais le gagnant touche le
+  prix du 2e, donc le manager paye en plus l'écart entre le 1er et le 2e. À
+  l'étape 2 j'ai mesuré ces écarts : 31 en tout. Je prévois donc que le
+  manager paye 190 + 31 = 221, et que les honnêtes gagnent enfin quelque
+  chose.
+- **1 espion + 3 honnêtes** : quand il est le moins cher, l'espion offre
+  juste sous le 2e, mais il touche le prix du 2e quoi qu'il offre. Sinon il
+  offre son vrai coût, comme un honnête. Je prévois exactement les mêmes
+  résultats qu'avec 4 honnêtes (190 et 221) : mentir ne rapporte plus rien.
+- **Avec l'adaptatif** : avec Vickrey il est payé le prix du 2e quoi qu'il
+  offre, donc gonfler sa marge ne lui coûte plus rien sur le paiement. Je
+  pense qu'il va gagner plus souvent, que sa marge va monter beaucoup plus haut
+  qu'à l'étape 2 (où elle ne dépassait pas 2), et qu'il va finir par gagner
+  plus que les honnêtes. Quand il perd, son offre gonflée peut aussi devenir
+  le prix du 2e et faire payer le manager un peu plus.
+
+Au final, je pense que Vickrey rend le mensonge de l'espion inutile, que
+l'adaptatif en profite, et que le manager paye plus cher : environ 221, au lieu
+de 190 à 198 à l'étape 2. Il paye pour que l'espion n'ait plus de raison de
+mentir.
