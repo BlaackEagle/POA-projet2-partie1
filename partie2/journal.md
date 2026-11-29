@@ -321,3 +321,42 @@ sont dans traces_etape3/ : vickrey_honnetes.txt, vickrey_espion_R1.txt à R4,
 et vickrey_melange_1.txt à 4 (mêmes places qu'à l'étape 2).
 
 ![vickrey](captures/vickrey.png)
+
+### Pannes : comment je les modélise
+
+- Quand un robot gagne une livraison, il tombe en panne avec une probabilité
+  p. Les pannes ont leur propre tirage aléatoire, à graine fixée, pour que les
+  robots et les livraisons restent exactement ceux de l'étape 1.
+- Le robot en panne est allé jusqu'au colis mais ne le livre pas : les cases
+  faites pour y aller sont perdues, il reste sur la case de départ, il n'est
+  pas payé et il n'envoie pas d'inform.
+- Le manager voit la panne parce que l'inform n'arrive pas (pas de message
+  spécial). Il relance alors l'appel d'offres pour la même livraison, sans le
+  robot en panne. Si tous tombent en panne, la livraison n'est pas faite. Le
+  robot est réparé pour la livraison suivante.
+- Tous les robots sont honnêtes et payés leur offre, comme à l'étape 1, pour
+  ne voir que l'effet des pannes.
+- Je teste p = 0 (ça doit redonner l'étape 1), 0,1, 0,2 et 0,3. Une seule
+  graine peut tomber sur un cas rare, donc je fais aussi la moyenne sur 20
+  graines de pannes.
+
+### Pannes : ma prédiction (avant de lancer)
+
+Avec p = 0,2, je pense qu'il y aura 4 ou 5 pannes sur 20 livraisons, en
+comptant les relances qui peuvent elles aussi tomber en panne. Toutes les
+livraisons devraient être faites : que les 4 robots tombent en panne sur la
+même, c'est très rare.
+
+Chaque panne coûte deux fois : le trajet à vide du robot en panne (environ 3
+cases, la moyenne à vide de l'étape 1), puis la livraison refaite par le 2e
+moins cher (environ 1,5 case de plus, d'après les écarts de l'étape 2). Ça
+fait à peu près 5 cases par panne, donc un coût réel autour de 210 au lieu de
+190.
+
+Le manager, lui, ne paye que les livraisons réussies, juste un peu plus cher
+qu'à l'étape 1. Je pense donc que les pannes coûtent surtout aux robots :
+celui qui tombe en panne a fait le trajet sans être payé, son gain devient
+négatif.
+
+Chaque relance refait un tour d'enchère, donc il y aura plus de messages. Et
+plus p est grand, plus tous ces écarts grandissent.
