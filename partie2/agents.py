@@ -8,6 +8,7 @@ class Livreur:
         self.gain = 0
         self.nb_livraisons = 0
         self.cout_total = 0
+        self.nb_pannes = 0
 
     def cout(self, grille, livraison):
         """Cases a parcourir : aller au depart puis jusqu'a l'arrivee."""
@@ -30,29 +31,44 @@ class Livreur:
         self.cout_total += cout
         return cout
 
+    def tomber_en_panne(self, grille, livraison):
+        """Il va jusqu'au colis puis tombe en panne: trajet perdu, pas paye."""
+        cout = grille.distance(self.position, livraison[0])
+        self.position = livraison[0]
+        self.gain -= cout
+        self.cout_total += cout
+        self.nb_pannes += 1
+        return cout
+
 class Manager:
-    def __init__(self, nom, robots, grille, trace, paiement="offre"):
+    def __init__(self, nom, robots, grille, trace, paiement="offre",
+                 proba_panne=0.0, rng_pannes=None):
         self.nom = nom
         self.robots = robots
         self.grille = grille
         self.trace = trace
         self.paiement = paiement          #"offre" ou "vickrey"
+        self.proba_panne = proba_panne    #0 aux etapes 1 et 2
+        self.rng_pannes = rng_pannes      #tirage a part, monde change pas
         self.total_paye = 0
         self.non_faites = 0
+        self.pannes = 0
 
     def envoyer(self, t, performative, emetteur, destinataire, contenu=""):
         self.trace.ajouter(Message(t, performative, emetteur, destinataire, contenu))
 
-    def attribuer(self, t, livraison):
-        """Un tour de Contract Net pour une livraison. Renvoie le gagnant ou None."""
+    def encherir(self, t, livraison, candidats, relance):
+        """cfp, propose/refuse, accept/reject. Renvoie (gagnant, prix) ou None."""
         depart, arrivee = livraison
         tache = "livraison {} : {}->{}".format(t, depart, arrivee)
-        for r in self.robots:
+        if relance:
+            tache = "livraison {} (relance {}) : {}->{}".format(t, relance, depart, arrivee)
+        for r in candidats:
             self.envoyer(t, "cfp", self.nom, r.nom, tache)
 
         offres = []
-        for r in self.robots:
-            autres = [o.position for o in self.robots if o is not r]
+        for r in candidats:
+            autres = [o.position for o in candidats if o is not r]
             offre = r.repondre(self.grille, livraison, autres)
             if offre is None:
                 self.envoyer(t, "refuse", r.nom, self.nom)
@@ -61,7 +77,6 @@ class Manager:
                 offres.append((offre, r.nom, r))
 
         if not offres:
-            self.non_faites += 1
             return None
 
         #la plus basse gagne, en cas d'egalite le premier nom
@@ -79,11 +94,32 @@ class Manager:
             else:
                 self.envoyer(t, "reject-proposal", self.nom, r.nom, "offre {}".format(o))
             r.recevoir_reponse(r is gagnant)
+        return gagnant, prix
 
-        cout = gagnant.livrer(self.grille, livraison, prix)
-        self.total_paye += prix
-        self.envoyer(t, "inform", gagnant.nom, self.nom, "livree, cout reel {}".format(cout))
-        return gagnant
+    def attribuer(self, t, livraison):
+        """Contract Net pour une livraison, relance si le gagnant tombe en panne.
+        Renvoie le robot qui a livre, ou None."""
+        candidats = list(self.robots)
+        relance = 0
+        while candidats:
+            resultat = self.encherir(t, livraison, candidats, relance)
+            if resultat is None:
+                break
+            gagnant, prix = resultat
+            if self.proba_panne > 0 and self.rng_pannes.random() < self.proba_panne:
+                #panne : pas d'inform. Le manager ne le recoit pas et relance
+                #l'appel d'offres sans ce robot
+                gagnant.tomber_en_panne(self.grille, livraison)
+                self.pannes += 1
+                candidats.remove(gagnant)
+                relance += 1
+                continue
+            cout = gagnant.livrer(self.grille, livraison, prix)
+            self.total_paye += prix
+            self.envoyer(t, "inform", gagnant.nom, self.nom, "livree, cout reel {}".format(cout))
+            return gagnant
+        self.non_faites += 1
+        return None
 
     def lancer(self, livraisons):
         for t, livraison in enumerate(livraisons, 1):
