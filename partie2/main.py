@@ -3,6 +3,7 @@ python main.py etape1
 python main.py question4
 python main.py optimum
 python main.py etape2
+python main.py vickrey
 """
 import os
 import random
@@ -28,14 +29,14 @@ def creer_monde(nb_robots):
     livraisons = grille.tirer_livraisons(NB_LIVRAISONS, rng)
     return grille, positions, livraisons
 
-def jouer(strategies, fichier_trace):
+def jouer(strategies, fichier_trace, paiement="offre"):
     """Une simulation complete : meme monde (graine), une strategie par robot."""
     grille, positions, livraisons = creer_monde(len(strategies))
     #chaque robot a sa propre strategie (l'adaptatif garde sa marge a lui)
     robots = [Livreur("R{}".format(i + 1), positions[i], strategies[i]())
               for i in range(len(strategies))]
     trace = Trace(afficher=False)
-    manager = Manager("Manager", robots, grille, trace)
+    manager = Manager("Manager", robots, grille, trace, paiement)
     manager.lancer(livraisons)
     trace.ecrire(fichier_trace)
     return manager, robots
@@ -122,8 +123,47 @@ def etape2():
     print()
     print("traces completes dans traces_etape2/")
 
+def vickrey():
+    os.makedirs("traces_etape3", exist_ok=True)
+    print("Etape 3, Vickrey : le gagnant touche la 2e offre. Graine 2026, 20 livraisons")
+    print("etape 2 (paye son offre) : cout reel 189 a 191, paye 190 a 198")
+    print()
+
+    print("A) 4 honnetes")
+    manager, honnetes = jouer(ETAPE1, "traces_etape3/vickrey_honnetes.txt", "vickrey")
+    print("cout reel", cout_reel(honnetes), "  paye", manager.total_paye)
+    print("gain de chaque robot :",
+          ", ".join("{} {}".format(r.nom, r.gain) for r in honnetes))
+    print()
+
+    print("B) 1 espion + 3 honnetes, l'espion change de place")
+    print("espion  cout reel  paye | livraisons  gain | gain d'un honnete a sa place")
+    for k in range(4):
+        manager, robots = jouer(tourner([Espion, Honnete, Honnete, Honnete], k),
+                                "traces_etape3/vickrey_espion_R{}.txt".format(k + 1), "vickrey")
+        espion = robots[k]
+        print("{:<7} {:>9} {:>5} | {:>10} {:>5} | {:>6}".format(
+            espion.nom, cout_reel(robots), manager.total_paye,
+            espion.nb_livraisons, espion.gain, honnetes[k].gain))
+    print()
+
+    print("C) 1 espion + 1 adaptatif + 2 honnetes, les places tournent")
+    print("espion adapt.  cout reel  paye | espion liv gain | adapt. liv gain marge max"
+          " | gain d'un honnete a la place de l'adapt.")
+    for k in range(4):
+        manager, robots = jouer(tourner([Espion, Adaptatif, Honnete, Honnete], k),
+                                "traces_etape3/vickrey_melange_{}.txt".format(k + 1), "vickrey")
+        espion, adaptatif = robots[k], robots[(k + 1) % 4]
+        print("{:<6} {:<6} {:>10} {:>5} | {:>10} {:>4} | {:>10} {:>4} {:>9} | {:>6}".format(
+            espion.nom, adaptatif.nom, cout_reel(robots), manager.total_paye,
+            espion.nb_livraisons, espion.gain,
+            adaptatif.nb_livraisons, adaptatif.gain, adaptatif.strategie.marge_max,
+            honnetes[(k + 1) % 4].gain))
+    print()
+    print("traces completes dans traces_etape3/")
+
 COMMANDES = {"etape1": etape1, "question4": contre_exemple, "optimum": optimum,
-             "etape2": etape2}
+             "etape2": etape2, "vickrey": vickrey}
 
 if __name__ == "__main__":
     if len(sys.argv) == 2 and sys.argv[1] in COMMANDES:
