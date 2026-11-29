@@ -31,11 +31,12 @@ class Livreur:
         return cout
 
 class Manager:
-    def __init__(self, nom, robots, grille, trace):
+    def __init__(self, nom, robots, grille, trace, paiement="offre"):
         self.nom = nom
         self.robots = robots
         self.grille = grille
         self.trace = trace
+        self.paiement = paiement          #"offre" ou "vickrey"
         self.total_paye = 0
         self.non_faites = 0
 
@@ -64,16 +65,23 @@ class Manager:
             return None
 
         #la plus basse gagne, en cas d'egalite le premier nom
-        offre, _, gagnant = min(offres, key=lambda o: (o[0], o[1]))
+        triees = sorted(offres, key=lambda o: (o[0], o[1]))
+        offre, _, gagnant = triees[0]
+        prix = offre
+        if self.paiement == "vickrey" and len(triees) > 1:
+            prix = triees[1][0]           #le gagnant touche la 2e offre
         for o, _, r in offres:
-            if r is gagnant:
+            if r is gagnant and prix != o:
+                self.envoyer(t, "accept-proposal", self.nom, r.nom,
+                             "offre {}, paye {}".format(o, prix))
+            elif r is gagnant:
                 self.envoyer(t, "accept-proposal", self.nom, r.nom, "offre {}".format(o))
             else:
                 self.envoyer(t, "reject-proposal", self.nom, r.nom, "offre {}".format(o))
             r.recevoir_reponse(r is gagnant)
 
-        cout = gagnant.livrer(self.grille, livraison, offre)
-        self.total_paye += offre
+        cout = gagnant.livrer(self.grille, livraison, prix)
+        self.total_paye += prix
         self.envoyer(t, "inform", gagnant.nom, self.nom, "livree, cout reel {}".format(cout))
         return gagnant
 
