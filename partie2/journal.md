@@ -288,3 +288,36 @@ Au final, je pense que Vickrey rend le mensonge de l'espion inutile, que
 l'adaptatif en profite, et que le manager paye plus cher : environ 221, au lieu
 de 190 à 198 à l'étape 2. Il paye pour que l'espion n'ait plus de raison de
 mentir.
+
+### Vickrey : résultats et comparaison
+
+Je vérifie la première enchère dans la trace : R1 offre 16, R2 et R3 20,
+R4 21. R1 gagne et touche 20, la 2e offre (la trace affiche « offre 16,
+paye 20 »).
+
+- **4 honnêtes** : coût réel 190 et manager qui paye 221, exactement ma
+  prédiction. Les honnêtes gagnent enfin quelque chose : 13, 8, 8 et 2.
+- **1 espion + 3 honnêtes** : 190 et 221 à chaque place, et l'espion gagne
+  exactement comme un honnête à sa place (13, 8, 8, 2). Prédiction juste :
+  son mensonge ne change ni qui gagne ni ce qu'il touche.
+- **Espion + adaptatif** : là je me suis trompé. Sa marge ne dépasse pas 2,
+  comme à l'étape 2, et il gagne **moins** qu'un honnête à sa place (7 contre
+  8, 7 contre 8, 2 contre 2, 8 contre 13). En R1 il fait 6 livraisons au lieu
+  de 8.
+
+Pourquoi je me suis trompé : Vickrey ne change pas qui gagne, donc
+l'adaptatif gagne les mêmes enchères qu'à l'étape 2 et sa marge suit le même
+chemin. Sa règle regarde s'il gagne, pas combien il touche. Sa marge ne lui
+rapporte donc plus rien et lui fait seulement perdre des livraisons. Seule
+partie juste : son offre gonflée devient parfois le prix du 2e (222 à 226
+payés au lieu de 221).
+
+Conclusion : avec Vickrey, dire la vérité devient la meilleure stratégie, mais
+le manager paye 16 % de plus (221 au lieu de 190), plus encore qu'avec
+l'espion de l'étape 2 (190 à 198).
+
+Commande : **python main.py vickrey** (graine 2026, 20 livraisons). Les traces
+sont dans traces_etape3/ : vickrey_honnetes.txt, vickrey_espion_R1.txt à R4,
+et vickrey_melange_1.txt à 4 (mêmes places qu'à l'étape 2).
+
+![vickrey](captures/vickrey.png)
