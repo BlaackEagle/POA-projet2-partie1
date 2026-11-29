@@ -360,3 +360,38 @@ négatif.
 
 Chaque relance refait un tour d'enchère, donc il y aura plus de messages. Et
 plus p est grand, plus tous ces écarts grandissent.
+
+### Pannes : résultats et comparaison
+
+Dans la trace (p = 0,2), dès t=1 : R1 gagne avec 16, n'envoie pas d'inform,
+et le manager relance sans lui (« livraison 1 (relance 1) »). R2 gagne la
+relance à 20, et R1 a perdu les 2 cases faites jusqu'au colis. Avec p = 0, je
+retrouve exactement la trace de l'étape 1.
+
+Sur la moyenne des 20 graines, ma prédiction pour p = 0,2 est juste : 5
+pannes, un coût réel de 211 et toutes les livraisons faites. Le manager paye
+195 au lieu de 190, alors que les robots perdent 16,5 en tout : ce sont bien
+eux qui payent les pannes. Il y a aussi plus de messages (303 au lieu de 260).
+
+Ce que je n'avais pas prévu :
+- **p = 0,3 coûte beaucoup plus** : presque 10 pannes et 249 cases, l'écart
+  est presque trois fois celui de p = 0,2. Les relances aussi tombent en
+  panne, donc les pannes montent plus vite que p, et le remplaçant est de
+  plus en plus loin. Sur les 20 graines, 4 livraisons ne sont pas faites du
+  tout.
+- **Une seule graine peut tout changer** : avec la graine 2026, p = 0,1 ne
+  fait aucune panne, et p = 0,2 fait même payer le manager moins qu'à l'étape
+  1 (187). La première panne donne t=1 à R2, exactement le choix de la
+  meilleure répartition de la question 4. Une panne change toute la suite :
+  R4 passe de 2 livraisons à 9, R1 de 8 à 3. C'est pour ça que la moyenne sur
+  20 graines est nécessaire.
+
+Conclusion : le Contract Net encaisse bien les pannes. Le manager les voit
+juste parce que l'inform manque, il relance, et presque tout est livré. Le
+prix est payé surtout par les robots en panne, et il monte vite avec p.
+
+Commande : **python main.py pannes** (graine du monde 2026, graines des
+pannes 2026 puis 1 à 20). Les traces sont dans traces_etape3/ :
+pannes_p0.txt à pannes_p0.3.txt (graine des pannes 2026).
+
+![pannes](captures/pannes.png)
